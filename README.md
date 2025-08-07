@@ -112,8 +112,32 @@ We implemented static delta hedging where we calculated delta at order time for 
 
 ### Strategy
 
+Implemented **regime-based macaroon trading** using sunlight index analysis and conversion arbitrage:
+
+**Core Components:**
+- **Critical Sunlight Index (CSI)**: Identified threshold of 45 through regression analysis
+- **Regime Detection**: "Panic-bull" regime triggered when sunlight stays below CSI for 3+ consecutive windows
+- **Conversion Arbitrage**: Import/export macaroons based on transport costs vs local market prices
+- **Dynamic Thresholding**: Adjusted profit requirements based on market regime
+
+**Technical Implementation:**
+
+**Sunlight Threshold Discovery:**
+Tested multiple cut-off values (30-60) using binary flags and regression on next-iteration price changes. Statistical signal peaked at 45, confirmed through segmented model fitting that minimized error at the same breakpoint.
+
+**Regime-Based Strategy:**
+- **Neutral Conditions** (sunlight > CSI): Convert only with strong edge (≥2 ticks profit)
+- **Panic-Bull Regime** (sunlight < CSI for 3+ windows): Eased threshold to 1 tick, aggressive position building
+
+**Cost Management:**
+Factored daily storage costs into trade decisions. Skipped trades where expected conversion gain didn't cover expected holding costs (regime duration × daily storage cost).
 
 ### Results
+- Successfully identified actionable sunlight threshold through systematic testing
+- Regime-based approach outperformed buy-and-hold baseline
+- Potential improvements:
+  - **Dynamic Regime Duration**: Optimize the 3-window confirmation period
+  - **Enhanced Cost Modeling**: More sophisticated storage cost predictions
 
 
 ---
